@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador Avanzado de Terapia en Adicciones</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #3498db;
+      --secondary: #3498db;
+      --accent: linear-gradient(135deg, #3098D9 60%, #62D9CD 100%);
+      --success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --warning: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+      --danger: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+      --dark-bg: #0f0f23;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --text-primary: #2d3748;
+      --text-secondary: #4a5568;
+      --border: rgba(255, 255, 255, 0.2);
+      --shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      --shadow-lg: 0 15px 35px rgba(31, 38, 135, 0.2);
+      --border-radius: 20px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #2977D0 0%, 37.65690326690674%, #55B7CB 75.31380653381348%, 87.65690326690674%, #8CD9F5 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: rgba(255,255,255,0.9);
+      font-size: 1.1rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 200px;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 15px;
+      background: #3498db;
+      backdrop-filter: blur(10px);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: transparent;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid rgba(102, 126, 234, 0.2);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: #4a5568;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .patient-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .info-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 1rem;
+      border-radius: 10px;
+      color: white;
+    }
+
+    .info-card label {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .info-card .value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .substance-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-alcohol {
+      background: #ff6b6b;
+      color: white;
+    }
+
+    .badge-cannabis {
+      background: #51cf66;
+      color: white;
+    }
+
+    .badge-cocaine {
+      background: #ff922b;
+      color: white;
+    }
+
+    .badge-opioids {
+      background: #7950f2;
+      color: white;
+    }
+
+    .badge-stimulants {
+      background: #ff6b9d;
+      color: white;
+    }
+
+    .badge-benzos {
+      background: #4dabf7;
+      color: white;
+    }
+
+    .badge-poly {
+      background: #343a40;
+      color: white;
+    }
+
+    .section {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .section h3 {
+      color: #667eea;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .symptom-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .symptom-item {
+      padding: 0.5rem;
+      background: rgba(102, 126, 234, 0.05);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(102, 126, 234, 0.2);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .case-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .case-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+
+    .case-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+      border-color: #667eea;
+    }
+
+    .case-card h4 {
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .case-card p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .alert-info {
+      background: rgba(66, 153, 225, 0.1);
+      border-left: 4px solid #4299e1;
+      color: #2c5282;
+    }
+
+    .alert-warning {
+      background: rgba(237, 137, 54, 0.1);
+      border-left: 4px solid #ed8936;
+      color: #7c2d12;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #667eea;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding-left: 1.5rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 0.5rem;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #667eea;
+      border: 3px solid white;
+    }
+
+    .hide {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-brain"></i> Simulador Avanzado de Terapia en Adicciones</h1>
+      <p>Sistema integral de práctica clínica para trastornos por uso de sustancias</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('cases')">
+        <i class="fas fa-folder-open"></i> Casos Clínicos
+      </button>
+      <button class="tab-btn" onclick="switchTab('history')">
+        <i class="fas fa-file-medical"></i> Historia Clínica
+      </button>
+      <button class="tab-btn" onclick="switchTab('session')">
+        <i class="fas fa-comments"></i> Simulación de Sesión
+      </button>
+      <button class="tab-btn" onclick="switchTab('scales')">
+        <i class="fas fa-chart-line"></i> Escalas Clínicas
+      </button>
+    </div>
+
+    <div id="casesTab" class="tab-content active">
+      <div class="card">
+        <h2><i class="fas fa-filter"></i> Filtros de Casos</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Sustancia</label>
+            <select id="substanceFilter" class="form-select">
+              <option value="all">Todas</option>
+              <option value="alcohol">Alcohol</option>
+              <option value="cannabis">Cannabis</option>
+              <option value="cocaine">Cocaína</option>
+              <option value="opioids">Opioides</option>
+              <option value="stimulants">Estimulantes</option>
+              <option value="benzos">Benzodiacepinas</option>
+              <option value="polydrug">Policonsumo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fase de Tratamiento</label>
+            <select id="phaseFilter" class="form-select">
+              <option value="all">Todas</option>
+              <option value="precontemplation">Precontemplación</option>
+              <option value="contemplation">Contemplación</option>
+              <option value="preparation">Preparación</option>
+              <option value="action">Acción</option>
+              <option value="maintenance">Mantenimiento</option>
+              <option value="relapse">Recaída</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Severidad</label>
+            <select id="severityFilter" class="form-select">
+              <option value="all">Todas</option>
+              <option value="mild">Leve</option>
+              <option value="moderate">Moderado</option>
+              <option value="severe">Grave</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="applyFilters()">
+          <i class="fas fa-search"></i> Buscar Casos
+        </button>
+        <button class="btn btn-secondary" onclick="generateAICase()">
+          <i class="fas fa-robot"></i> Generar con IA
+        </button>
+      </div>
+
+      <div id="casesList" class="case-selector"></div>
+
+      <div id="caseDetail" class="card hide">
+        <h2><i class="fas fa-user-injured"></i> Detalle del Caso</h2>
+        <div id="caseContent"></div>
+      </div>
+    </div>
+
+    <div id="historyTab" class="tab-content">
+      <div class="card">
+        <h2><i class="fas fa-file-medical"></i> Historia Clínica Completa</h2>
+        
+        <div class="section">
+          <h3><i class="fas fa-user"></i> Datos Personales</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre completo</label>
+              <input type="text" class="form-input" id="hc_nombre">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Edad</label>
+              <input type="number" class="form-input" id="hc_edad">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Género</label>
+              <select class="form-select" id="hc_genero">
+                <option value="">Seleccionar</option>
+                <option value="masculino">Masculino</option>
+                <option value="femenino">Femenino</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Dirección</label>
+              <input type="text" class="form-input" id="hc_direccion">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono</label>
+              <input type="tel" class="form-input" id="hc_telefono">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="hc_email">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Estado Civil</label>
+              <select class="form-select" id="hc_estadocivil">
+                <option value="">Seleccionar</option>
+                <option value="soltero">Soltero/a</option>
+                <option value="casado">Casado/a</option>
+                <option value="union">Unión libre</option>
+                <option value="divorciado">Divorciado/a</option>
+                <option value="viudo">Viudo/a</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Escolaridad</label>
+              <input type="text" class="form-input" id="hc_escolaridad">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Profesión/Ocupación</label>
+              <input type="text" class="form-input" id="hc_profesion">
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-phone"></i> Contacto de Emergencia</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-input" id="hc_emergencia_nombre">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parentesco</label>
+              <input type="text" class="form-input" id="hc_emergencia_parentesco">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono</label>
+              <input type="tel" class="form-input" id="hc_emergencia_telefono">
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-question-circle"></i> Motivo de Consulta</h3>
+          <div class="form-group">
+            <label class="form-label">¿Qué te ha motivado a venir a terapia en este momento?</label>
+            <textarea class="form-textarea" id="hc_motivo"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">¿Qué resultados esperas obtener de la terapia?</label>
+            <textarea class="form-textarea" id="hc_expectativas"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Describe el problema por el que has decidido venir a terapia</label>
+            <textarea class="form-textarea" id="hc_problema"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-pills"></i> Consumo de Sustancias (Historia Detallada)</h3>
+          
+          <div class="alert alert-warning">
+            <strong><i class="fas fa-exclamation-triangle"></i> Importante:</strong> Esta sección es fundamental para la evaluación de trastornos por uso de sustancias.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Consumes o has consumido alcohol?</label>
+            <div style="display: flex; gap: 1rem;">
+              <label><input type="radio" name="hc_alcohol" value="si"> Sí</label>
+              <label><input type="radio" name="hc_alcohol" value="no"> No</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frecuencia y cantidad de consumo de alcohol</label>
+            <textarea class="form-textarea" id="hc_alcohol_detalle" placeholder="Ejemplo: Bebo 6-8 cervezas diariamente, iniciando desde el mediodía. Los fines de semana consumo hasta 12-15 bebidas."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Fumas o vapeas?</label>
+            <div style="display: flex; gap: 1rem;">
+              <label><input type="radio" name="hc_tabaco" value="si"> Sí</label>
+              <label><input type="radio" name="hc_tabaco" value="no"> No</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Frecuencia y cantidad</label>
+            <input type="text" class="form-input" id="hc_tabaco_detalle">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Consumes alguna otra sustancia?</label>
+            <div style="display: flex; gap: 1rem;">
+              <label><input type="radio" name="hc_drogas" value="si"> Sí</label>
+              <label><input type="radio" name="hc_drogas" value="no"> No</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">¿Cuál(es) sustancia(s) y con qué frecuencia?</label>
+            <textarea class="form-textarea" id="hc_drogas_detalle" placeholder="Ejemplo: Cannabis 3-4 veces por semana, cocaína los fines de semana"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Edad de inicio del consumo</label>
+            <input type="number" class="form-input" id="hc_edad_inicio">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Años de consumo</label>
+            <input type="number" class="form-input" id="hc_años_consumo">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Patrón de consumo actual</label>
+            <textarea class="form-textarea" id="hc_patron_consumo" placeholder="Describe en detalle: días de la semana, horarios, cantidades, contextos típicos"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fecha del último consumo</label>
+            <input type="date" class="form-input" id="hc_ultimo_consumo">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tratamientos previos para adicciones</label>
+            <textarea class="form-textarea" id="hc_tratamientos_previos" placeholder="Internaciones, grupos de apoyo (AA, NA), terapia ambulatoria, medicación..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Consecuencias del consumo</label>
+            <textarea class="form-textarea" id="hc_consecuencias" placeholder="Físicas (salud), psicológicas (estado de ánimo), sociales (relaciones), laborales/académicas, legales, económicas"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-brain"></i> Análisis Funcional</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Respuesta Cognitiva (Pensamientos cuando te sientes mal)</label>
+            <textarea class="form-textarea" id="hc_cognitiva"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Respuesta Fisiológica (Sensaciones físicas)</label>
+            <textarea class="form-textarea" id="hc_fisiologica"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Respuesta Motora (Qué haces para sentirte mejor)</label>
+            <textarea class="form-textarea" id="hc_motora"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Qué crees que suele aparecer primero?</label>
+            <select class="form-select" id="hc_primero">
+              <option value="">Seleccionar</option>
+              <option value="sensaciones">Sensaciones físicas</option>
+              <option value="pensamientos">Pensamientos</option>
+              <option value="accion">Acción</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Frecuencia del problema</label>
+            <input type="text" class="form-input" id="hc_frecuencia">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Intensidad media del malestar (1-10)</label>
+            <input type="number" class="form-input" id="hc_intensidad_media" min="1" max="10">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Intensidad máxima (1-10)</label>
+            <input type="number" class="form-input" id="hc_intensidad_maxima" min="1" max="10">
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-lightbulb"></i> Estímulos Desencadenantes</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Situaciones</label>
+            <textarea class="form-textarea" id="hc_trigger_situaciones"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Momentos del día o semana</label>
+            <textarea class="form-textarea" id="hc_trigger_momentos"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Sensaciones físicas</label>
+            <textarea class="form-textarea" id="hc_trigger_sensaciones"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Pensamientos o recuerdos</label>
+            <textarea class="form-textarea" id="hc_trigger_pensamientos"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Personas o lugares</label>
+            <textarea class="form-textarea" id="hc_trigger_personas"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-history"></i> Historia de Aprendizaje</h3>
+          
+          <div class="form-group">
+            <label class="form-label">¿Cuándo y cómo ocurrió la primera vez?</label>
+            <textarea class="form-textarea" id="hc_primera_vez"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Alguien de tu entorno cercano ha tenido o tiene el mismo problema?</label>
+            <textarea class="form-textarea" id="hc_entorno"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Has tenido mejorías o empeoramientos? ¿A qué se debe?</label>
+            <textarea class="form-textarea" id="hc_evolucion"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-briefcase"></i> Área Laboral/Académica</h3>
+          
+          <div class="form-group">
+            <label class="form-label">¿Te sientes bien con tu trabajo/estudios? ¿Por qué?</label>
+            <textarea class="form-textarea" id="hc_laboral"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Cuál sería tu trabajo ideal?</label>
+            <textarea class="form-textarea" id="hc_trabajo_ideal"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-home"></i> Área Familiar/Pareja</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Describe brevemente la relación con tu familia inmediata</label>
+            <textarea class="form-textarea" id="hc_familia"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Con quién convives actualmente?</label>
+            <input type="text" class="form-input" id="hc_convivencia">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Cambiarías/mejorarías tu relación con alguno de ellos? ¿Por qué?</label>
+            <textarea class="form-textarea" id="hc_mejora_relaciones"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-heartbeat"></i> Área Médica</h3>
+          
+          <div class="form-group">
+            <label class="form-label">¿Tienes o has tenido algún problema médico?</label>
+            <textarea class="form-textarea" id="hc_problema_medico"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Estás tomando alguna medicación?</label>
+            <textarea class="form-textarea" id="hc_medicacion"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Has acudido al hospital por causas relacionadas con tu salud mental?</label>
+            <div style="display: flex; gap: 1rem;">
+              <label><input type="radio" name="hc_hospital" value="si"> Sí</label>
+              <label><input type="radio" name="hc_hospital" value="no"> No</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Tienes antecedentes de problemas de salud mental en tu familia?</label>
+            <textarea class="form-textarea" id="hc_antecedentes_familia"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-running"></i> Hábitos y Estilo de Vida</h3>
+          
+          <div class="form-group">
+            <label class="form-label">Rutina de sueño (tiempo, calidad, siestas...)</label>
+            <textarea class="form-textarea" id="hc_sueno"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Crees que sigues una dieta equilibrada? ¿Por qué?</label>
+            <textarea class="form-textarea" id="hc_dieta"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Haces ejercicio físico? ¿Con qué frecuencia?</label>
+            <textarea class="form-textarea" id="hc_ejercicio"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Describe cómo es un día normal entre semana</label>
+            <textarea class="form-textarea" id="hc_dia_semana"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Describe cómo es un día normal en fin de semana</label>
+            <textarea class="form-textarea" id="hc_fin_semana"></textarea>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-user-friends"></i> Personas Significativas</h3>
+          
+          <div class="form-group">
+            <label class="form-label">¿Cuáles son las personas más significativas de tu vida actualmente?</label>
+            <textarea class="form-textarea" id="hc_personas_significativas"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">¿Quién podría ayudarte durante tu terapia?</label>
+            <textarea class="form-textarea" id="hc_apoyo"></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveHistoriaClinica()">
+          <i class="fas fa-save"></i> Guardar Historia Clínica
+        </button>
+        <button class="btn btn-secondary" onclick="exportHistoriaClinica()">
+          <i class="fas fa-download"></i> Exportar PDF
+        </button>
+      </div>
+    </div>
+
+    <div id="sessionTab" class="tab-content">
+      <div class="card">
+        <h2><i class="fas fa-comments"></i> Simulación de Sesión Terapéutica</h2>
+        <div id="sessionContent">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Selecciona un caso de la pestaña "Casos Clínicos" para iniciar la simulación de sesión.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="scalesTab" class="tab-content">
+      <div class="card">
+        <h2><i class="fas fa-chart-line"></i> Escalas Clínicas</h2>
+        
+        <div class="tabs" style="margin-bottom: 2rem;">
+          <button class="tab-btn active" onclick="switchScale('audit')">AUDIT</button>
+          <button class="tab-btn" onclick="switchScale('dast')">DAST-10</button>
+          <button class="tab-btn" onclick="switchScale('cage')">CAGE</button>
+        </div>
+
+        <div id="auditScale" class="scale-content">
+          <h3>AUDIT - Alcohol Use Disorders Identification Test</h3>
+          <p>Cuestionario de identificación de trastornos por uso de alcohol</p>
+          <div id="auditQuestions"></div>
+          <button class="btn btn-primary" onclick="calculateAUDIT()">
+            <i class="fas fa-calculator"></i> Calcular Puntuación
+          </button>
+          <div id="auditResult"></div>
+        </div>
+
+        <div id="dastScale" class="scale-content hide">
+          <h3>DAST-10 - Drug Abuse Screening Test</h3>
+          <p>Test de detección de abuso de drogas</p>
+          <div id="dastQuestions"></div>
+          <button class="btn btn-primary" onclick="calculateDAST()">
+            <i class="fas fa-calculator"></i> Calcular Puntuación
+          </button>
+          <div id="dastResult"></div>
+        </div>
+
+        <div id="cageScale" class="scale-content hide">
+          <h3>CAGE - Cuestionario CAGE</h3>
+          <p>Screening rápido de alcoholismo</p>
+          <div id="cageQuestions"></div>
+          <button class="btn btn-primary" onclick="calculateCAGE()">
+            <i class="fas fa-calculator"></i> Calcular Puntuación
+          </button>
+          <div id="cageResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLINICAL_CASES_DATABASE = [
+      {
+        id: 1,
+        patient: {
+          name: "Roberto González",
+          age: 42,
+          gender: "Masculino",
+          occupation: "Contador",
+          maritalStatus: "Casado"
+        },
+        substance: "alcohol",
+        phase: "contemplation",
+        severity: "severe",
+        substanceUseHistory: {
+          primarySubstance: "Alcohol",
+          ageOfOnset: 18,
+          yearsOfUse: 24,
+          currentPattern: "Consumo diario de 10-14 cervezas, iniciando desde el mediodía. Fines de semana hasta 20 bebidas.",
+          previousTreatments: ["Internamiento en centro de rehabilitación (2018, 3 meses)", "Asistencia irregular a AA (2019-2020)"],
+          lastUse: "Ayer por la noche"
+        },
+        stageOfChange: "Contemplación - Reconoce el problema pero ambivalente sobre cambiar",
+        motivationLevel: 6,
+        ambivalence: "Quiero dejar de beber porque mi esposa amenaza con irse y mis hijos me evitan, pero no me imagino cómo socializar o manejar el estrés sin alcohol. Tengo miedo de perder a mis amigos si dejo de beber.",
+        presentingConcerns: [
+          "Conflictos maritales graves - esposa exige que deje de beber o se divorciará",
+          "Ausentismo laboral - faltó 8 días en los últimos 2 meses",
+          "Temblores matutinos que solo se calman bebiendo",
+          "Pérdida de memoria de eventos mientras bebía",
+          "Intentó reducir consumo por cuenta propia sin éxito"
+        ],
+        symptoms: [
+          "Temblores matutinos",
+          "Sudoración excesiva",
+          "Irritabilidad cuando no bebe",
+          "Blackouts alcohólicos frecuentes",
+          "Tolerancia aumentada",
+          "Síntomas de abstinencia",
+          "Ansiedad anticipatoria",
+          "Sentimientos de culpa y vergüenza"
+        ],
+        consequences: {
+          physical: ["Gastritis crónica", "Temblores matutinos", "Hipertensión", "Problemas hepáticos leves"],
+          psychological: ["Depresión moderada", "Ansiedad generalizada", "Baja autoestima"],
+          social: ["Conflictos maritales severos", "Distanciamiento de hijos (14 y 16 años)", "Pérdida de amistades no bebedoras"],
+          occupational: ["Ausentismo frecuente", "Bajo rendimiento", "Advertencia disciplinaria en el trabajo"]
+        },
+        triggers: [
+          "Estrés laboral (cierre de mes contable)",
+          "Conflictos con esposa",
+          "Reuniones sociales",
+          "Sentimientos de soledad",
+          "Pasar frente a tiendas de licor"
+        ],
+        protectiveFactors: [
+          "Apoyo de esposa (condicional)",
+          "Estabilidad económica",
+          "Conciencia del problema",
+          "Motivación por sus hijos"
+        ],
+        riskFactors: [
+          "Historia familiar de alcoholismo (padre alcohólico)",
+          "Red social centrada en consumo",
+          "Síndrome de abstinencia establecido",
+          "Depresión comórbida",
+          "Intentos fallidos previos"
+        ],
+        background: "Roberto inició consumo a los 18 años en ambiente universitario. Consumo social escaló progresivamente. Aumentó drásticamente hace 5 años tras problemas laborales. Padre alcohólico fallecido por cirrosis. Primer tratamiento en 2018 después de DUI, logró 4 meses de abstinencia pero recayó tras pérdida de empleo.",
+        correctDiagnosis: "Trastorno por Consumo de Alcohol - Grave",
+        dsm5Code: "F10.20",
+        differentialDiagnosis: [
+          "Trastorno Depresivo Mayor",
+          "Trastorno de Ansiedad Generalizada",
+          "Trastorno de Adaptación"
+        ]
+      },
+      {
+        id: 2,
+        patient: {
+          name: "María Elena Sánchez",
+          age: 28,
+          gender: "Femenino",
+          occupation: "Diseñadora gráfica freelance",
+          maritalStatus: "Soltera"
+        },
+        substance: "cannabis",
+        phase: "precontemplation",
+        severity: "moderate",
+        substanceUseHistory: {
+          primarySubstance: "Cannabis",
+          ageOfOnset: 16,
+          yearsOfUse: 12,
+          currentPattern: "Consumo diario múltiple: al despertar, durante el día mientras trabaja, y antes de dormir. Aproximadamente 3-5 porros diarios.",
+          previousTreatments: [],
+          lastUse: "Hace 2 horas"
+        },
+        stageOfChange: "Precontemplación - No ve el consumo como problemático",
+        motivationLevel: 3,
+        ambivalence: "No entiendo por qué mi familia insiste en que tengo un problema. La marihuana me ayuda a ser más creativa, a relajarme y a dormir. Es natural y legal en muchos lugares. El verdadero problema es que no me dejan en paz.",
+        presentingConcerns: [
+          "Presión familiar para dejar de consumir",
+          "Dificultades de concentración cuando no consume",
+          "Problemas de memoria a corto plazo",
+          "Gastos significativos en cannabis ($8000 MXN mensuales)",
+          "Aislamiento social progresivo"
+        ],
+        symptoms: [
+          "Irritabilidad sin consumo",
+          "Problemas de memoria",
+          "Motivación reducida",
+          "Ansiedad cuando no tiene cannabis disponible",
+          "Alteraciones del sueño sin consumo",
+          "Apatía",
+          "Dificultad para completar proyectos"
+        ],
+        consequences: {
+          physical: ["Tos crónica", "Problemas respiratorios leves", "Aumento de peso"],
+          psychological: ["Apatía", "Amotivación", "Ansiedad situacional"],
+          social: ["Aislamiento", "Conflictos familiares", "Pérdida de amistades no consumidoras"],
+          occupational: ["Proyectos incompletos", "Pérdida de clientes", "Ingresos irregulares"]
+        },
+        triggers: [
+          "Cualquier momento del día",
+          "Estrés laboral",
+          "Aburrimiento",
+          "Ansiedad social",
+          "Ambiente de fumadores"
+        ],
+        protectiveFactors: [
+          "Habilidades profesionales",
+          "Familia preocupada",
+          "No hay comorbilidades psiquiátricas severas",
+          "Recursos económicos"
+        ],
+        riskFactors: [
+          "Inicio temprano de consumo",
+          "Normalización del consumo",
+          "Red social consumidora",
+          "Trabajo desde casa sin supervisión",
+          "Negación del problema"
+        ],
+        background: "María inició consumo a los 16 años con amigos. Consumo recreacional se volvió diario durante la universidad. Trabaja desde casa como freelance, lo que facilita consumo constante. Nunca ha buscado tratamiento porque no considera tener problema. Familia notó cambios en su personalidad y motivación.",
+        correctDiagnosis: "Trastorno por Consumo de Cannabis - Moderado",
+        dsm5Code: "F12.20",
+        differentialDiagnosis: [
+          "Síndrome Amotivacional",
+          "Trastorno de Ansiedad Social",
+          "Trastorno Depresivo Persistente"
+        ]
+      },
+      {
+        id: 3,
+        patient: {
+          name: "Carlos Ramírez",
+          age: 35,
+          gender: "Masculino",
+          occupation: "Ejecutivo de ventas",
+          maritalStatus: "Divorciado"
+        },
+        substance: "cocaine",
+        phase: "action",
+        severity: "severe",
+        substanceUseHistory: {
+          primarySubstance: "Cocaína",
+          ageOfOnset: 22,
+          yearsOfUse: 13,
+          currentPattern: "Consumo en binges durante fines de semana, 2-4 gramos por sesión. Periodos de abstinencia forzada durante la semana laboral seguidos de consumo compulsivo viernes-domingo.",
+          previousTreatments: ["Terapia ambulatoria (2020, 6 sesiones, abandonó)", "Intentos de dejar por cuenta propia múltiples veces"],
+          lastUse: "Hace 5 días"
+        },
+        stageOfChange: "Acción - Abstinente 5 días, comprometido con tratamiento",
+        motivationLevel: 8,
+        ambivalence: "Estoy decidido a dejarlo. Perdí mi matrimonio, casi pierdo mi trabajo y me endeudé gravemente. Pero me aterran los fines de semana y las reuniones sociales. Mis 'amigos' siguen invitándome a fiestas.",
+        presentingConcerns: [
+          "Divorciado hace 6 meses debido al consumo",
+          "Deudas de $250,000 MXN por consumo",
+          "Paranoia y ansiedad severa después de consumir",
+          "Insomnio crónico",
+          "Comportamiento impulsivo y de riesgo",
+          "Ideación suicida pasiva durante crashes post-consumo"
+        ],
+        symptoms: [
+          "Craving intenso fines de semana",
+          "Ansiedad severa",
+          "Paranoia",
+          "Insomnio",
+          "Irritabilidad extrema",
+          "Síntomas depresivos",
+          "Pensamiento obsesivo sobre consumo",
+          "Conductas de riesgo"
+        ],
+        consequences: {
+          physical: ["Pérdida de peso (12 kg)", "Problemas nasales crónicos", "Taquicardias frecuentes", "Bruxismo"],
+          psychological: ["Depresión mayor", "Ansiedad severa", "Paranoia", "Ideación suicida pasiva"],
+          social: ["Divorcio", "Pérdida de custodia parcial de hijo", "Aislamiento familiar"],
+          occupational: ["Desempeño errático", "Advertencias laborales", "Deudas significativas"],
+          legal: ["Sin antecedentes actuales pero conductas de riesgo"]
+        },
+        triggers: [
+          "Fines de semana",
+          "Llamadas de ex-compañeros de consumo",
+          "Lugares de fiesta",
+          "Alcohol (consumo de alcohol lleva a deseo de cocaína)",
+          "Estados emocionales negativos"
+        ],
+        protectiveFactors: [
+          "Alta motivación actual",
+          "Consecuencias graves que lo asustan",
+          "Apoyo de hermana",
+          "Mantiene empleo",
+          "Insight del problema"
+        ],
+        riskFactors: [
+          "Red social consumidora",
+          "Patrón de binge establecido",
+          "Comorbilidad depresiva",
+          "Historia de recaídas",
+          "Deudas y estrés financiero",
+          "Soledad post-divorcio"
+        ],
+        background: "Carlos inició consumo recreacional en ambiente laboral competitivo. Escaló a patrón compulsivo últimos 5 años. Consumo causó divorcio, problemas financieros y casi pierde empleo. Múltiples intentos fallidos de dejar por cuenta propia. Episodio de ideación suicida durante último crash lo llevó a buscar ayuda profesional.",
+        correctDiagnosis: "Trastorno por Consumo de Cocaína - Grave",
+        dsm5Code: "F14.20",
+        differentialDiagnosis: [
+          "Trastorno Depresivo Mayor",
+          "Trastorno de Ansiedad con características paranoides",
+          "Trastorno Bipolar (descartar)"
+        ]
+      },
+      {
+        id: 4,
+        patient: {
+          name: "Ana Patricia Flores",
+          age: 52,
+          gender: "Femenino",
+          occupation: "Maestra de primaria jubilada",
+          maritalStatus: "Viuda"
+        },
+        substance: "benzos",
+        phase: "contemplation",
+        severity: "moderate",
+        substanceUseHistory: {
+          primarySubstance: "Benzodiacepinas (Clonazepam)",
+          ageOfOnset: 48,
+          yearsOfUse: 4,
+          currentPattern: "Consumo diario de 4-6 mg de clonazepam (prescrito 1mg/día). Obtiene recetas de múltiples médicos. Toma dosis extra en situaciones de estrés.",
+          previousTreatments: [],
+          lastUse: "Hace 3 horas (dosis matutina)"
+        },
+        stageOfChange: "Contemplación - Consciente de dependencia pero temerosa de dejar",
+        motivationLevel: 5,
+        ambivalence: "Sé que dependo de las pastillas, pero me las recetó el médico cuando murió mi esposo. Sin ellas no puedo dormir ni controlar mi ansiedad. Tengo miedo de sentirme peor si las dejo. ¿Y si no puedo funcionar sin ellas?",
+        presentingConcerns: [
+          "Dependencia a benzodiacepinas",
+          "Necesita dosis cada vez mayores",
+          "Problemas de memoria",
+          "Consulta múltiples médicos para obtener recetas",
+          "Caídas frecuentes por mareos",
+          "Familia preocupada por cambios cognitivos"
+        ],
+        symptoms: [
+          "Deterioro cognitivo",
+          "Problemas de memoria",
+          "Mareos y desequilibrio",
+          "Somnolencia diurna",
+          "Ansiedad de rebote",
+          "Síntomas de abstinencia entre dosis",
+          "Confusión ocasional",
+          "Irritabilidad"
+        ],
+        consequences: {
+          physical: ["Caídas (2 en último año)", "Deterioro motor", "Somnolencia", "Problemas de equilibrio"],
+          psychological: ["Deterioro cognitivo", "Ansiedad de rebote", "Depresión"],
+          social: ["Preocupación familiar", "Aislamiento social", "Cancelación de actividades"],
+          occupational: ["Jubilada anticipadamente en parte por el problema"]
+        },
+        triggers: [
+          "Ansiedad anticipatoria",
+          "Recuerdos del esposo fallecido",
+          "Eventos sociales",
+          "Noches (insomnio)",
+          "Síntomas de abstinencia"
+        ],
+        protectiveFactors: [
+          "Hijos adultos preocupados y disponibles",
+          "Recursos económicos",
+          "Historial de buena salud mental previa",
+          "Conciencia del problema"
+        ],
+        riskFactors: [
+          "Edad avanzada (mayor riesgo de caídas)",
+          "Dependencia física establecida",
+          "Duelo no resuelto",
+          "Prescripción médica inicial (legitimiza uso)",
+          "Temor intenso a síntomas de abstinencia"
+        ],
+        background: "Ana inició uso de clonazepam prescrito tras muerte de esposo hace 4 años. Inicialmente 1mg/noche para insomnio. Escaló dosis gradualmente por tolerancia. Visita múltiples médicos para obtener recetas. Familia notó deterioro cognitivo y caídas. Jubilación anticipada relacionada parcialmente con dificultades laborales.",
+        correctDiagnosis: "Trastorno por Consumo de Sedantes, Hipnóticos o Ansiolíticos - Moderado",
+        dsm5Code: "F13.20",
+        differentialDiagnosis: [
+          "Trastorno de Ansiedad Generalizada",
+          "Trastorno de Duelo Prolongado",
+          "Deterioro Cognitivo Leve"
+        ]
+      },
+      {
+        id: 5,
+        patient: {
+          name: "Luis Fernando Torres",
+          age: 23,
+          gender: "Masculino",
+          occupation: "Estudiante universitario",
+          maritalStatus: "Soltero"
+        },
+        substance: "polydrug",
+        phase: "precontemplation",
+        severity: "severe",
+        substanceUseHistory: {
+          primarySubstance: "Policonsumo (alcohol, cannabis, éxtasis, LSD, ketamina)",
+          ageOfOnset: 15,
+          yearsOfUse: 8,
+          currentPattern: "Alcohol 4-5 veces/semana (8-12 bebidas por ocasión), cannabis diario, éxtasis 2-3 veces/mes en raves, LSD mensualmente, ketamina ocasional. Mezcla frecuentemente sustancias.",
+          previousTreatments: [],
+          lastUse: "Anoche (alcohol y cannabis)"
+        },
+        stageOfChange: "Precontemplación - Niega gravedad, ve consumo como recreacional",
+        motivationLevel: 2,
+        ambivalence: "Todos mis amigos consumen igual o más que yo. Estoy en la universidad, se supone que es para experimentar. No tengo problema, puedo parar cuando quiera. Mis padres exageran.",
+        presentingConcerns: [
+          "Acude por presión de padres que amenazaron suspender apoyo económico",
+          "Reprobó 3 materias este semestre",
+          "Episodio de pánico severo después de consumir LSD",
+          "Pérdida de amigos no consumidores",
+          "Accidente automovilístico menor bajo influencia",
+          "Gasto de $15,000 MXN mensuales en sustancias"
+        ],
+        symptoms: [
+          "Pérdida de interés académico",
+          "Ansiedad intermitente",
+          "Problemas de concentración severos",
+          "Alteraciones de memoria",
+          "Cambios de humor",
+          "Irritabilidad cuando no consume",
+          "Despersonalización ocasional",
+          "Insomnio"
+        ],
+        consequences: {
+          physical: ["Pérdida de peso", "Fatiga crónica", "Episodios de pánico", "Problemas respiratorios"],
+          psychological: ["Ansiedad", "Episodios psicóticos breves post-LSD", "Apatía académica"],
+          social: ["Conflicto familiar severo", "Pérdida de relaciones saludables", "Círculo social limitado a consumidores"],
+          occupational: ["Fracaso académico", "Riesgo de deserción universitaria"],
+          legal: ["Accidente vehicular menor", "Conducción bajo influencia"]
+        },
+        triggers: [
+          "Ambiente universitario",
+          "Fiestas y raves",
+          "Grupo de pares consumidores",
+          "Estrés académico (paradójicamente consume más)",
+          "Fines de semana",
+          "Aburrimiento"
+        ],
+        protectiveFactors: [
+          "Apoyo familiar (aunque tenso)",
+          "Recursos económicos",
+          "Edad joven (mayor plasticidad cerebral)",
+          "No hay criminalidad seria aún"
+        ],
+        riskFactors: [
+          "Policonsumo",
+          "Mezcla de sustancias",
+          "Negación total",
+          "Red social exclusivamente consumidora",
+          "Episodio psicótico previo",
+          "Conductas de alto riesgo",
+          "Edad de inicio temprana"
+        ],
+        background: "Luis inició consumo a los 15 años con alcohol y cannabis en ambiente escolar. Escaló progresivamente a múltiples sustancias en ambiente universitario. Rendimiento académico declinó dramáticamente. Episodio de bad trip con LSD lo asustó temporalmente pero continuó consumo. Padres descubrieron magnitud del problema tras accidente automovilístico. Viene a consulta bajo presión, sin reconocimiento de problema.",
+        correctDiagnosis: "Trastornos por Consumo de Múltiples Sustancias - Grave",
+        dsm5Code: "F19.20",
+        differentialDiagnosis: [
+          "Trastorno Psicótico Inducido por Sustancias",
+          "Trastorno de Ansiedad Inducido por Sustancias",
+          "Trastorno por Déficit de Atención (descartar)"
+        ]
+      }
+    ];
+
+    let currentCase = null;
+    let currentTab = 'cases';
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      
+      const tabs = {
+        'cases': 'casesTab',
+        'history': 'historyTab',
+        'session': 'sessionTab',
+        'scales': 'scalesTab'
+      };
+      
+      document.getElementById(tabs[tab]).classList.add('active');
+      event.target.classList.add('active');
+      currentTab = tab;
+    }
+
+    function applyFilters() {
+      const substance = document.getElementById('substanceFilter').value;
+      const phase = document.getElementById('phaseFilter').value;
+      const severity = document.getElementById('severityFilter').value;
+
+      let filtered = CLINICAL_CASES_DATABASE.filter(c => {
+        return (substance === 'all' || c.substance === substance) &&
+               (phase === 'all' || c.phase === phase) &&
+               (severity === 'all' || c.severity === severity);
+      });
+
+      displayCasesList(filtered);
+    }
+
+    function displayCasesList(cases) {
+      const container = document.getElementById('casesList');
+      
+      if (cases.length === 0) {
+        container.innerHTML = '<div class="alert alert-warning">No se encontraron casos con los filtros seleccionados.</div>';
+        return;
+      }
+
+      const severityLabels = {
+        mild: 'Leve',
+        moderate: 'Moderado',
+        severe: 'Grave'
+      };
+
+      const phaseLabels = {
+        precontemplation: 'Precontemplación',
+        contemplation: 'Contemplación',
+        preparation: 'Preparación',
+        action: 'Acción',
+        maintenance: 'Mantenimiento',
+        relapse: 'Recaída'
+      };
+
+      const substanceLabels = {
+        alcohol: 'Alcohol',
+        cannabis: 'Cannabis',
+        cocaine: 'Cocaína',
+        opioids: 'Opioides',
+        stimulants: 'Estimulantes',
+        benzos: 'Benzodiacepinas',
+        polydrug: 'Policonsumo'
+      };
+
+      container.innerHTML = cases.map(c => `
+        <div class="case-card" onclick="loadCase(${c.id})">
+          <h4>${c.patient.name}, ${c.patient.age} años</h4>
+          <div class="substance-badges" style="margin: 0.5rem 0;">
+            <span class="badge badge-${c.substance}">${substanceLabels[c.substance]}</span>
+          </div>
+          <p><strong>Fase:</strong> ${phaseLabels[c.phase]}</p>
+          <p><strong>Severidad:</strong> ${severityLabels[c.severity]}</p>
+          <p><strong>Ocupación:</strong> ${c.patient.occupation}</p>
+        </div>
+      `).join('');
+    }
+
+    function loadCase(id) {
+      currentCase = CLINICAL_CASES_DATABASE.find(c => c.id === id);
+      if (!currentCase) return;
+
+      displayCaseDetail(currentCase);
+      document.getElementById('caseDetail').classList.remove('hide');
+      document.getElementById('caseDetail').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function displayCaseDetail(caseData) {
+      const content = document.getElementById('caseContent');
+      
+      content.innerHTML = `
+        <div class="patient-info-grid">
+          <div class="info-card">
+            <label>Nombre</label>
+            <div class="value">${caseData.patient.name}</div>
+          </div>
+          <div class="info-card">
+            <label>Edad</label>
+            <div class="value">${caseData.patient.age} años</div>
+          </div>
+          <div class="info-card">
+            <label>Género</label>
+            <div class="value">${caseData.patient.gender}</div>
+          </div>
+          <div class="info-card">
+            <label>Ocupación</label>
+            <div class="value">${caseData.patient.occupation}</div>
+          </div>
+          <div class="info-card">
+            <label>Estado Civil</label>
+            <div class="value">${caseData.patient.maritalStatus}</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-file-medical"></i> Historia de Consumo</h3>
+          <p><strong>Sustancia Principal:</strong> ${caseData.substanceUseHistory.primarySubstance}</p>
+          <p><strong>Edad de Inicio:</strong> ${caseData.substanceUseHistory.ageOfOnset} años</p>
+          <p><strong>Años de Consumo:</strong> ${caseData.substanceUseHistory.yearsOfUse} años</p>
+          <p><strong>Patrón Actual:</strong> ${caseData.substanceUseHistory.currentPattern}</p>
+          <p><strong>Último Consumo:</strong> ${caseData.substanceUseHistory.lastUse}</p>
+          ${caseData.substanceUseHistory.previousTreatments.length > 0 ? `
+            <p><strong>Tratamientos Previos:</strong></p>
+            <ul>
+              ${caseData.substanceUseHistory.previousTreatments.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+          ` : ''}
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-brain"></i> Contexto Clínico</h3>
+          <p><strong>Historia:</strong> ${caseData.background}</p>
+          <p><strong>Etapa de Cambio:</strong> ${caseData.stageOfChange}</p>
+          <p><strong>Nivel de Motivación:</strong> ${caseData.motivationLevel}/10</p>
+          <p><strong>Ambivalencia:</strong> "${caseData.ambivalence}"</p>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-clipboard-list"></i> Motivos de Consulta</h3>
+          <ul>
+            ${caseData.presentingConcerns.map(concern => `<li>${concern}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-heartbeat"></i> Síntomas</h3>
+          <div class="symptom-list">
+            ${caseData.symptoms.map(s => `
+              <div class="symptom-item">
+                <i class="fas fa-check-circle" style="color: #667eea;"></i>
+                ${s}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-exclamation-triangle"></i> Consecuencias del Consumo</h3>
+          <div class="form-row">
+            <div>
+              <h4>Físicas</h4>
+              <ul>
+                ${caseData.consequences.physical.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4>Psicológicas</h4>
+              <ul>
+                ${caseData.consequences.psychological.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4>Sociales</h4>
+              <ul>
+                ${caseData.consequences.social.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4>Laborales</h4>
+              <ul>
+                ${caseData.consequences.occupational.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-bolt"></i> Triggers / Desencadenantes</h3>
+          <ul>
+            ${caseData.triggers.map(t => `<li>${t}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-shield-alt"></i> Factores Protectores</h3>
+          <ul>
+            ${caseData.protectiveFactors.map(f => `<li style="color: #11998e;">${f}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-exclamation-circle"></i> Factores de Riesgo</h3>
+          <ul>
+            ${caseData.riskFactors.map(f => `<li style="color: #ff416c;">${f}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="section" style="background: rgba(102, 126, 234, 0.1); padding: 1.5rem; border-radius: 15px;">
+          <h3><i class="fas fa-stethoscope"></i> Diagnóstico</h3>
+          <p><strong>${caseData.correctDiagnosis}</strong></p>
+          <p><strong>Código DSM-5:</strong> ${caseData.dsm5Code}</p>
+          <p><strong>Diagnósticos Diferenciales:</strong></p>
+          <ul>
+            ${caseData.differentialDiagnosis.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div style="margin-top: 2rem;">
+          <button class="btn btn-primary" onclick="startTherapySession()">
+            <i class="fas fa-play"></i> Iniciar Sesión Terapéutica
+          </button>
+          <button class="btn btn-secondary" onclick="fillHistoriaClinica()">
+            <i class="fas fa-file-medical"></i> Completar Historia Clínica
+          </button>
+        </div>
+      `;
+    }
+
+    function generateAICase() {
+      const caseContent = document.getElementById('caseContent');
+      caseContent.innerHTML = `
+        <div class="loading">
+          <div class="loading-spinner"></div>
+          <h3>🤖 Generando caso único con IA...</h3>
+          <p>Creando paciente, historia de consumo y contexto clínico</p>
+        </div>
+      `;
+      document.getElementById('caseDetail').classList.remove('hide');
+
+      const substance = document.getElementById('substanceFilter').value;
+      const phase = document.getElementById('phaseFilter').value;
+      const severity = document.getElementById('severityFilter').value;
+
+      generateAICaseAPI(substance, phase, severity);
+    }
+
+    async function generateAICaseAPI(substance, phase, severity) {
+      const substanceText = substance === 'all' ? 'cualquier sustancia' : substance;
+      const phaseText = phase === 'all' ? 'cualquier fase' : phase;
+      const severityText = severity === 'all' ? 'cualquier severidad' : severity;
+
+      const prompt = `Crea un caso clínico REALISTA de ADICCIÓN para entrenamiento terapéutico.
+
+ESPECIFICACIONES:
+- Sustancia: ${substanceText}
+- Fase de cambio: ${phaseText}
+- Severidad: ${severityText}
+
+DEBE INCLUIR:
+- Patrón de consumo detallado (frecuencia, cantidad, contextos)
+- Historia de consumo (edad de inicio, evolución, intentos previos)
+- Consecuencias físicas, psicológicas, sociales y laborales ESPECÍFICAS
+- Factores de riesgo y protección identificables
+- Etapa del cambio según Prochaska con motivación y ambivalencia realista
+- Triggers específicos
+
+RESPONDE SOLO con JSON válido (sin markdown, sin texto adicional):
+{
+  "patient": {
+    "name": "Nombre Apellido",
+    "age": número,
+    "gender": "Masculino/Femenino",
+    "occupation": "profesión",
+    "maritalStatus": "estado civil"
+  },
+  "substance": "alcohol|cannabis|cocaine|opioids|stimulants|benzos|polydrug",
+  "phase": "precontemplation|contemplation|preparation|action|maintenance|relapse",
+  "severity": "mild|moderate|severe",
+  "substanceUseHistory": {
+    "primarySubstance": "nombre",
+    "ageOfOnset": número,
+    "yearsOfUse": número,
+    "currentPattern": "descripción detallada",
+    "previousTreatments": ["tratamiento1", "tratamiento2"],
+    "lastUse": "texto"
+  },
+  "stageOfChange": "texto descriptivo",
+  "motivationLevel": número_1_10,
+  "ambivalence": "cita textual del paciente",
+  "presentingConcerns": ["motivo1", "motivo2", "motivo3", "motivo4", "motivo5"],
+  "symptoms": ["síntoma1", "síntoma2", "síntoma3", "síntoma4"],
+  "consequences": {
+    "physical": ["consecuencia1", "consecuencia2"],
+    "psychological": ["consecuencia1", "consecuencia2"],
+    "social": ["consecuencia1", "consecuencia2"],
+    "occupational": ["consecuencia1", "consecuencia2"]
+  },
+  "triggers": ["trigger1", "trigger2", "trigger3"],
+  "protectiveFactors": ["factor1", "factor2"],
+  "riskFactors": ["factor1", "factor2"],
+  "background": "historia clínica en 2-3 oraciones",
+  "correctDiagnosis": "Trastorno por Consumo de X - Severidad",
+  "dsm5Code": "F##.##",
+  "differentialDiagnosis": ["diagnóstico1", "diagnóstico2"]
+}`;
+
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer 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"
+          },
+          body: JSON.stringify({
+            model: "llama-3.1-70b-versatile",
+            messages: [
+              { role: "system", content: "Eres un psicólogo experto en adicciones. Responde ÚNICAMENTE con JSON válido sin texto adicional." },
+              { role: "user", content: prompt }
+            ],
+            temperature: 0.8,
+            max_tokens: 1500
+          })
+        });
+
+        if (!response.ok) throw new Error('API Error');
+
+        const data = await response.json();
+        let raw = (data.choices?.[0]?.message?.content || "").trim();
+        raw = raw.replace(/```json|```/g, "").trim();
+
+        const caseData = JSON.parse(raw);
+        caseData.id = Date.now();
+        
+        currentCase = caseData;
+        displayCaseDetail(caseData);
+
+      } catch (error) {
+        console.error('Error generating case:', error);
+        document.getElementById('caseContent').innerHTML = `
+          <div class="alert alert-warning">
+            <h4><i class="fas fa-exclamation-triangle"></i> Error al generar caso con IA</h4>
+            <p>No se pudo conectar con la API. Se mostrará un caso aleatorio de la base de datos.</p>
+          </div>
+        `;
+        
+        const randomCase = CLINICAL_CASES_DATABASE[Math.floor(Math.random() * CLINICAL_CASES_DATABASE.length)];
+        currentCase = randomCase;
+        setTimeout(() => displayCaseDetail(randomCase), 1000);
+      }
+    }
+
+    function fillHistoriaClinica() {
+      if (!currentCase) {
+        alert('Primero selecciona un caso clínico');
+        return;
+      }
+
+      switchTab('history');
+      document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+
+      document.getElementById('hc_nombre').value = currentCase.patient.name;
+      document.getElementById('hc_edad').value = currentCase.patient.age;
+      document.getElementById('hc_genero').value = currentCase.patient.gender.toLowerCase();
+      document.getElementById('hc_profesion').value = currentCase.patient.occupation;
+      document.getElementById('hc_estadocivil').value = currentCase.patient.maritalStatus.toLowerCase();
+      
+      document.getElementById('hc_motivo').value = currentCase.presentingConcerns.join('\n\n');
+      document.getElementById('hc_problema').value = currentCase.background;
+      
+      if (currentCase.substanceUseHistory) {
+        document.getElementById('hc_edad_inicio').value = currentCase.substanceUseHistory.ageOfOnset;
+        document.getElementById('hc_años_consumo').value = currentCase.substanceUseHistory.yearsOfUse;
+        document.getElementById('hc_patron_consumo').value = currentCase.substanceUseHistory.currentPattern;
+        document.getElementById('hc_tratamientos_previos').value = currentCase.substanceUseHistory.previousTreatments.join('\n');
+        
+        if (currentCase.substance === 'alcohol') {
+          document.querySelector('input[name="hc_alcohol"][value="si"]').checked = true;
+          document.getElementById('hc_alcohol_detalle').value = currentCase.substanceUseHistory.currentPattern;
+        }
+      }
+
+      if (currentCase.consequences) {
+        const allConsequences = [
+          ...currentCase.consequences.physical,
+          ...currentCase.consequences.psychological,
+          ...currentCase.consequences.social,
+          ...currentCase.consequences.occupational
+        ].join('\n');
+        document.getElementById('hc_consecuencias').value = allConsequences;
+      }
+
+      if (currentCase.triggers) {
+        document.getElementById('hc_trigger_situaciones').value = currentCase.triggers.join('\n');
+      }
+
+      alert('✅ Historia clínica pre-llenada con datos del caso. Puedes editarla o completar campos adicionales.');
+    }
+
+    function saveHistoriaClinica() {
+      const historiaData = {
+        datosPersonales: {
+          nombre: document.getElementById('hc_nombre').value,
+          edad: document.getElementById('hc_edad').value,
+          genero: document.getElementById('hc_genero').value,
+          direccion: document.getElementById('hc_direccion').value,
+          telefono: document.getElementById('hc_telefono').value,
+          email: document.getElementById('hc_email').value,
+          estadoCivil: document.getElementById('hc_estadocivil').value,
+          escolaridad: document.getElementById('hc_escolaridad').value,
+          profesion: document.getElementById('hc_profesion').value
+        },
+        contactoEmergencia: {
+          nombre: document.getElementById('hc_emergencia_nombre').value,
+          parentesco: document.getElementById('hc_emergencia_parentesco').value,
+          telefono: document.getElementById('hc_emergencia_telefono').value
+        },
+        motivoConsulta: {
+          motivo: document.getElementById('hc_motivo').value,
+          expectativas: document.getElementById('hc_expectativas').value,
+          problema: document.getElementById('hc_problema').value
+        },
+        consumoSustancias: {
+          alcohol: document.querySelector('input[name="hc_alcohol"]:checked')?.value,
+          alcoholDetalle: document.getElementById('hc_alcohol_detalle').value,
+          tabaco: document.querySelector('input[name="hc_tabaco"]:checked')?.value,
+          tabacoDetalle: document.getElementById('hc_tabaco_detalle').value,
+          drogas: document.querySelector('input[name="hc_drogas"]:checked')?.value,
+          drogasDetalle: document.getElementById('hc_drogas_detalle').value,
+          edadInicio: document.getElementById('hc_edad_inicio').value,
+          añosConsumo: document.getElementById('hc_años_consumo').value,
+          patronConsumo: document.getElementById('hc_patron_consumo').value,
+          ultimoConsumo: document.getElementById('hc_ultimo_consumo').value,
+          tratamientosPrevios: document.getElementById('hc_tratamientos_previos').value,
+          consecuencias: document.getElementById('hc_consecuencias').value
+        },
+        analisisFuncional: {
+          cognitiva: document.getElementById('hc_cognitiva').value,
+          fisiologica: document.getElementById('hc_fisiologica').value,
+          motora: document.getElementById('hc_motora').value,
+          primero: document.getElementById('hc_primero').value,
+          frecuencia: document.getElementById('hc_frecuencia').value,
+          intensidadMedia: document.getElementById('hc_intensidad_media').value,
+          intensidadMaxima: document.getElementById('hc_intensidad_maxima').value
+        },
+        fecha: new Date().toISOString()
+      };
+
+      localStorage.setItem('historiaClinica_' + Date.now(), JSON.stringify(historiaData));
+      alert('✅ Historia clínica guardada exitosamente en el navegador');
+    }
+
+    function exportHistoriaClinica() {
+      alert('Función de exportación a PDF en desarrollo. Por ahora puedes usar Ctrl+P para imprimir.');
+    }
+
+    function startTherapySession() {
+      if (!currentCase) {
+        alert('Primero selecciona un caso clínico');
+        return;
+      }
+
+      switchTab('session');
+      document.querySelector('.tab-btn:nth-child(3)').classList.add('active');
+
+      const sessionContent = document.getElementById('sessionContent');
+      sessionContent.innerHTML = `
+        <div class="alert alert-info">
+          <h4><i class="fas fa-info-circle"></i> Simulación de Sesión Terapéutica</h4>
+          <p><strong>Paciente:</strong> ${currentCase.patient.name}</p>
+          <p><strong>Fase de cambio:</strong> ${currentCase.stageOfChange}</p>
+          <p><strong>Nivel de motivación:</strong> ${currentCase.motivationLevel}/10</p>
+        </div>
+
+        <div class="card" style="background: #f8f9fa;">
+          <h3><i class="fas fa-user-injured"></i> Apertura de Sesión</h3>
+          <p><em>"${currentCase.ambivalence}"</em></p>
+          <p style="margin-top: 1rem;"><strong>El paciente acaba de sentarse frente a ti. ¿Cómo iniciarías la sesión?</strong></p>
+        </div>
+
+        <div class="section">
+          <h3><i class="fas fa-comments"></i> Técnicas de Entrevista Motivacional</h3>
+          <p>Selecciona la técnica más apropiada para esta situación:</p>
+          
+          <div class="form-group">
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem; justify-content: flex-start;" onclick="applyTechnique('open')">
+              <i class="fas fa-question-circle"></i> Pregunta Abierta: "¿Qué te trae por aquí hoy?"
+            </button>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem; justify-content: flex-start;" onclick="applyTechnique('reflect')">
+              <i class="fas fa-mirror"></i> Reflejo: "Parece que estás preocupado por..."
+            </button>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem; justify-content: flex-start;" onclick="applyTechnique('affirm')">
+              <i class="fas fa-thumbs-up"></i> Afirmación: "Reconozco el valor que has tenido al venir"
+            </button>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem; justify-content: flex-start;" onclick="applyTechnique('summarize')">
+              <i class="fas fa-list"></i> Resumen: "Déjame asegurarme de entender..."
+            </button>
+            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 0.5rem; justify-content: flex-start;" onclick="applyTechnique('explore')">
+              <i class="fas fa-search"></i> Explorar Ambivalencia: "¿Qué te hace querer cambiar y qué te detiene?"
+            </button>
+          </div>
+        </div>
+
+        <div id="sessionResponse" class="section hide">
+          <h3><i class="fas fa-user-md"></i> Respuesta del Paciente</h3>
+          <div id="patientResponse"></div>
+        </div>
+
+        <div id="sessionEvaluation" class="section hide">
+          <h3><i class="fas fa-clipboard-check"></i> Evaluación de tu Intervención</h3>
+          <div id="evaluationContent"></div>
+        </div>
+      `;
+    }
+
+    function applyTechnique(technique) {
+      const responses = {
+        open: {
+          response: `"Bueno... ${currentCase.presentingConcerns[0]}. Mi familia dice que tengo un problema, pero yo no estoy seguro. A veces pienso que exageran."`,
+          evaluation: `<div style="background: rgba(17, 153, 142, 0.1); padding: 1rem; border-radius: 10px; border-left: 4px solid #11998e;">
+            <h4 style="color: #11998e;">✅ Buena elección</h4>
+            <p>Las preguntas abiertas son fundamentales en Entrevista Motivacional, especialmente al inicio. Permiten al paciente expresarse libremente y evitan que se sienta juzgado.</p>
+            <p><strong>Siguiente paso recomendado:</strong> Explorar la ambivalencia que menciona entre su percepción y la de su familia.</p>
+          </div>`
+        },
+        reflect: {
+          response: `"Sí, exacto. Estoy preocupado pero también confundido. Por un lado veo que hay consecuencias, pero por otro lado siento que puedo manejarlo si me lo propongo."`,
+          evaluation: `<div style="background: rgba(17, 153, 142, 0.1); padding: 1rem; border-radius: 10px; border-left: 4px solid #11998e;">
+            <h4 style="color: #11998e;">✅ Excelente técnica</h4>
+            <p>El reflejo demuestra escucha activa y empatía. El paciente se siente comprendido y es más probable que profundice en sus emociones y pensamientos.</p>
+            <p><strong>Siguiente paso:</strong> Ahondar en esa confusión explorando ambos lados de su ambivalencia.</p>
+          </div>`
+        },
+        affirm: {
+          response: `"Gracias... la verdad es que me costó mucho decidirme a venir. Pensé en cancelar varias veces esta mañana."`,
+          evaluation: `<div style="background: rgba(17, 153, 142, 0.1); padding: 1rem; border-radius: 10px; border-left: 4px solid #11998e;">
+            <h4 style="color: #11998e;">✅ Muy apropiado</h4>
+            <p>Las afirmaciones fortalecen la autoeficacia del paciente. Reconocer el esfuerzo de asistir es especialmente importante en etapas tempranas del cambio.</p>
+            <p><strong>Nota:</strong> El paciente reveló ambivalencia (pensó cancelar). Esto es una oportunidad para explorar resistencias.</p>
+          </div>`
+        },
+        summarize: {
+          response: `"Sí, eso es básicamente. Es complicado..."`,
+          evaluation: `<div style="background: rgba(252, 74, 26, 0.1); padding: 1rem; border-radius: 10px; border-left: 4px solid #fc4a1a;">
+            <h4 style="color: #fc4a1a;">⚠️ Timing prematuro</h4>
+            <p>Los resúmenes son valiosos, pero al inicio de la primera sesión aún no tienes suficiente información para resumir. Es mejor usar preguntas abiertas primero.</p>
+            <p><strong>Recomendación:</strong> Explora más antes de resumir. Los resúmenes son más efectivos cuando sintetizan información significativa ya compartida.</p>
+          </div>`
+        },
+        explore: {
+          response: `"Esa es justo la pregunta que me hago todo el tiempo... Quiero cambiar porque ${currentCase.presentingConcerns[0]}, pero me detiene el miedo de... ${currentCase.ambivalence}"`,
+          evaluation: `<div style="background: rgba(17, 153, 142, 0.1); padding: 1rem; border-radius: 10px; border-left: 4px solid #11998e;">
+            <h4 style="color: #11998e;">✅✅ Intervención óptima</h4>
+            <p>Explorar la ambivalencia directamente es una técnica central en EM. Es especialmente poderosa en pacientes en etapa de ${currentCase.phase}.</p>
+            <p><strong>Lo que lograste:</strong> El paciente verbalizó ambos lados de su ambivalencia, lo cual es el primer paso para resolverla.</p>
+            <p><strong>Siguiente paso:</strong> Profundizar en cada lado, luego ayudar al paciente a inclinar la balanza hacia el cambio.</p>
+          </div>`
+        }
+      };
+
+      const selected = responses[technique];
+      document.getElementById('sessionResponse').classList.remove('hide');
+      document.getElementById('patientResponse').innerHTML = `
+        <p style="background: white; padding: 1rem; border-radius: 10px; font-style: italic;">
+          ${selected.response}
+        </p>
+      `;
+
+      document.getElementById('sessionEvaluation').classList.remove('hide');
+      document.getElementById('evaluationContent').innerHTML = selected.evaluation;
+
+      document.getElementById('sessionEvaluation').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function switchScale(scale) {
+      document.querySelectorAll('.scale-content').forEach(el => el.classList.add('hide'));
+      document.getElementById(scale + 'Scale').classList.remove('hide');
+      
+      event.target.parentElement.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (scale === 'audit' && document.getElementById('auditQuestions').children.length === 0) {
+        loadAUDIT();
+      }
+      if (scale === 'dast' && document.getElementById('dastQuestions').children.length === 0) {
+        loadDAST();
+      }
+      if (scale === 'cage' && document.getElementById('cageQuestions').children.length === 0) {
+        loadCAGE();
+      }
+    }
+
+    function loadAUDIT() {
+      const questions = [
+        { q: "¿Con qué frecuencia consume alguna bebida alcohólica?", options: ["Nunca (0)", "Una o menos veces al mes (1)", "De 2 a 4 veces al mes (2)", "De 2 a 3 veces a la semana (3)", "4 o más veces a la semana (4)"] },
+        { q: "¿Cuántas consumiciones de bebidas alcohólicas suele realizar en un día de consumo normal?", options: ["1 o 2 (0)", "3 o 4 (1)", "5 o 6 (2)", "7, 8 o 9 (3)", "10 o más (4)"] },
+        { q: "¿Con qué frecuencia toma 6 o más bebidas alcohólicas en un solo día?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Con qué frecuencia en el curso del último año ha sido incapaz de parar de beber una vez había empezado?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Con qué frecuencia en el curso del último año no pudo hacer lo que se esperaba de usted porque había bebido?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Con qué frecuencia en el curso del último año ha necesitado beber por la mañana para recuperarse después de haber bebido mucho el día anterior?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Con qué frecuencia en el curso del último año ha tenido remordimientos o sentimientos de culpa después de haber bebido?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Con qué frecuencia en el curso del último año no ha podido recordar lo que sucedió la noche anterior porque había estado bebiendo?", options: ["Nunca (0)", "Menos de una vez al mes (1)", "Mensualmente (2)", "Semanalmente (3)", "A diario o casi a diario (4)"] },
+        { q: "¿Usted o alguna otra persona ha resultado herido porque usted había bebido?", options: ["No (0)", "Sí, pero no en el curso del último año (2)", "Sí, en el último año (4)"] },
+        { q: "¿Algún familiar, amigo, médico o profesional sanitario ha mostrado preocupación por su consumo de bebidas alcohólicas o le ha sugerido que deje de beber?", options: ["No (0)", "Sí, pero no en el curso del último año (2)", "Sí, en el último año (4)"] }
+      ];
+
+      const container = document.getElementById('auditQuestions');
+      container.innerHTML = questions.map((item, idx) => `
+        <div class="form-group" style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+          <label class="form-label">${idx + 1}. ${item.q}</label>
+          <select class="form-select audit-question" data-index="${idx}">
+            <option value="">Seleccionar...</option>
+            ${item.options.map((opt, i) => `<option value="${opt.match(/\((\d+)\)/)[1]}">${opt}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function calculateAUDIT() {
+      const answers = document.querySelectorAll('.audit-question');
+      let total = 0;
+      let allAnswered = true;
+
+      answers.forEach(select => {
+        if (select.value === '') {
+          allAnswered = false;
+        } else {
+          total += parseInt(select.value);
+        }
+      });
+
+      if (!allAnswered) {
+        alert('Por favor responde todas las preguntas');
+        return;
+      }
+
+      let interpretation = '';
+      let color = '';
+
+      if (total <= 7) {
+        interpretation = '<strong>Consumo de riesgo bajo</strong><br>Se recomienda educación sobre consumo responsable.';
+        color = '#11998e';
+      } else if (total <= 15) {
+        interpretation = '<strong>Consumo de riesgo</strong><br>Se recomienda consejo simple y educación sobre riesgos del alcohol.';
+        color = '#fc4a1a';
+      } else if (total <= 19) {
+        interpretation = '<strong>Consumo perjudicial</strong><br>Se recomienda intervención breve, consejo simple más asesoramiento breve y monitorización continua.';
+        color = '#ff416c';
+      } else {
+        interpretation = '<strong>Posible dependencia alcohólica</strong><br>Derivar para evaluación diagnóstica y tratamiento especializado.';
+        color = '#ff416c';
+      }
+
+      document.getElementById('auditResult').innerHTML = `
+        <div style="background: rgba(102, 126, 234, 0.1); padding: 1.5rem; border-radius: 15px; margin-top: 1.5rem; border-left: 5px solid ${color};">
+          <h3 style="color: ${color};">Puntuación Total: ${total} puntos</h3>
+          <p>${interpretation}</p>
+          <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 10px;">
+            <h4>Rangos de interpretación AUDIT:</h4>
+            <ul>
+              <li><strong>0-7 puntos:</strong> Consumo de riesgo bajo</li>
+              <li><strong>8-15 puntos:</strong> Consumo de riesgo</li>
+              <li><strong>16-19 puntos:</strong> Consumo perjudicial</li>
+              <li><strong>20-40 puntos:</strong> Posible dependencia</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadDAST() {
+      const questions = [
+        "¿Ha usado drogas distintas de las requeridas por razones médicas?",
+        "¿Abusa de más de una droga a la vez?",
+        "¿Es capaz de parar el uso de drogas cuando quiere?",
+        "¿Ha tenido 'blackouts' o 'flashbacks' como resultado del uso de drogas?",
+        "¿Se siente mal o culpable sobre su uso de drogas?",
+        "¿Su esposo/a (o padres) se quejan alguna vez sobre su implicación con las drogas?",
+        "¿Ha descuidado a su familia debido a su uso de drogas?",
+        "¿Ha participado en actividades ilegales para obtener drogas?",
+        "¿Ha experimentado síntomas de abstinencia cuando deja de tomar drogas?",
+        "¿Ha tenido problemas médicos como resultado de su uso de drogas?"
+      ];
+
+      const container = document.getElementById('dastQuestions');
+      container.innerHTML = questions.map((q, idx) => `
+        <div class="form-group" style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+          <label class="form-label">${idx + 1}. ${q}</label>
+          <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+            <label>
+              <input type="radio" name="dast${idx}" value="${idx === 2 ? '0' : '1'}" class="dast-question">
+              Sí
+            </label>
+            <label>
+              <input type="radio" name="dast${idx}" value="${idx === 2 ? '1' : '0'}" class="dast-question">
+              No
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function calculateDAST() {
+      let total = 0;
+      let allAnswered = true;
+
+      for (let i = 0; i < 10; i++) {
+        const answer = document.querySelector(`input[name="dast${i}"]:checked`);
+        if (!answer) {
+          allAnswered = false;
+          break;
+        }
+        total += parseInt(answer.value);
+      }
+
+      if (!allAnswered) {
+        alert('Por favor responde todas las preguntas');
+        return;
+      }
+
+      let interpretation = '';
+      let color = '';
+
+      if (total === 0) {
+        interpretation = '<strong>No se sugiere problema con drogas</strong>';
+        color = '#11998e';
+      } else if (total <= 2) {
+        interpretation = '<strong>Nivel bajo</strong><br>Se recomienda monitoreo y educación preventiva.';
+        color = '#11998e';
+      } else if (total <= 5) {
+        interpretation = '<strong>Nivel moderado</strong><br>Se recomienda investigación adicional y posible intervención breve.';
+        color = '#fc4a1a';
+      } else if (total <= 8) {
+        interpretation = '<strong>Nivel sustancial</strong><br>Se recomienda evaluación intensiva y probable tratamiento especializado.';
+        color = '#ff416c';
+      } else {
+        interpretation = '<strong>Nivel severo</strong><br>Se recomienda evaluación completa y tratamiento especializado inmediato.';
+        color = '#ff416c';
+      }
+
+      document.getElementById('dastResult').innerHTML = `
+        <div style="background: rgba(102, 126, 234, 0.1); padding: 1.5rem; border-radius: 15px; margin-top: 1.5rem; border-left: 5px solid ${color};">
+          <h3 style="color: ${color};">Puntuación Total: ${total} puntos</h3>
+          <p>${interpretation}</p>
+          <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 10px;">
+            <h4>Rangos de interpretación DAST-10:</h4>
+            <ul>
+              <li><strong>0 puntos:</strong> No se sugiere problema</li>
+              <li><strong>1-2 puntos:</strong> Nivel bajo</li>
+              <li><strong>3-5 puntos:</strong> Nivel moderado</li>
+              <li><strong>6-8 puntos:</strong> Nivel sustancial</li>
+              <li><strong>9-10 puntos:</strong> Nivel severo</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function loadCAGE() {
+      const questions = [
+        "¿Alguna vez ha sentido que debería <strong>C</strong>ortar su consumo de alcohol?",
+        "¿Le han <strong>A</strong>noyado las personas al criticar su forma de beber?",
+        "¿Alguna vez se ha sentido mal o <strong>G</strong>ulpable por su forma de beber?",
+        "¿Alguna vez ha bebido alcohol a primera hora de la mañana para calmar sus nervios o para <strong>E</strong>liminar la resaca?"
+      ];
+
+      const container = document.getElementById('cageQuestions');
+      container.innerHTML = `
+        <div style="background: rgba(102, 126, 234, 0.05); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+          <p><strong>CAGE</strong> es un acrónimo de las palabras clave en inglés:</p>
+          <ul>
+            <li><strong>C</strong>ut down (Cortar)</li>
+            <li><strong>A</strong>nnoyed (Molesto)</li>
+            <li><strong>G</strong>uilty (Culpable)</li>
+            <li><strong>E</strong>ye-opener (Abrir los ojos)</li>
+          </ul>
+        </div>
+        ${questions.map((q, idx) => `
+          <div class="form-group" style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem;">
+            <label class="form-label">${idx + 1}. ${q}</label>
+            <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+              <label>
+                <input type="radio" name="cage${idx}" value="1" class="cage-question">
+                Sí
+              </label>
+              <label>
+                <input type="radio" name="cage${idx}" value="0" class="cage-question">
+                No
+              </label>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function calculateCAGE() {
+      let total = 0;
+      let allAnswered = true;
+
+      for (let i = 0; i < 4; i++) {
+        const answer = document.querySelector(`input[name="cage${i}"]:checked`);
+        if (!answer) {
+          allAnswered = false;
+          break;
+        }
+        total += parseInt(answer.value);
+      }
+
+      if (!allAnswered) {
+        alert('Por favor responde todas las preguntas');
+        return;
+      }
+
+      let interpretation = '';
+      let color = '';
+
+      if (total === 0) {
+        interpretation = '<strong>Bajo riesgo de alcoholismo</strong><br>No se detectan indicadores de problema con el alcohol.';
+        color = '#11998e';
+      } else if (total === 1) {
+        interpretation = '<strong>Riesgo moderado</strong><br>Se recomienda exploración adicional y educación sobre consumo responsable.';
+        color = '#fc4a1a';
+      } else if (total === 2) {
+        interpretation = '<strong>Probable problema con el alcohol</strong><br>Se recomienda evaluación más detallada (AUDIT) y considerar intervención.';
+        color = '#ff416c';
+      } else {
+        interpretation = '<strong>Alta probabilidad de dependencia alcohólica</strong><br>Se recomienda evaluación completa y derivación a tratamiento especializado.';
+        color = '#ff416c';
+      }
+
+      document.getElementById('cageResult').innerHTML = `
+        <div style="background: rgba(102, 126, 234, 0.1); padding: 1.5rem; border-radius: 15px; margin-top: 1.5rem; border-left: 5px solid ${color};">
+          <h3 style="color: ${color};">Puntuación Total: ${total} puntos</h3>
+          <p>${interpretation}</p>
+          <div style="margin-top: 1rem; padding: 1rem; background: white; border-radius: 10px;">
+            <h4>Interpretación CAGE:</h4>
+            <ul>
+              <li><strong>0 puntos:</strong> Bajo riesgo</li>
+              <li><strong>1 punto:</strong> Riesgo moderado - Investigar más</li>
+              <li><strong>2 puntos:</strong> Alto riesgo - Probable problema</li>
+              <li><strong>3-4 puntos:</strong> Muy alto riesgo - Probable dependencia</li>
+            </ul>
+            <p style="margin-top: 1rem;"><em>Nota: CAGE es un screening rápido. Para evaluación completa usar AUDIT.</em></p>
+          </div>
+        </div>
+      `;
+    }
+
+    window.onload = function() {
+      displayCasesList(CLINICAL_CASES_DATABASE);
+      console.log('✅ Simulador Avanzado de Terapia en Adicciones v2.0 cargado');
+      console.log('📊 Casos disponibles:', CLINICAL_CASES_DATABASE.length);
+    };
+  </script>
+</body>
+</html>
